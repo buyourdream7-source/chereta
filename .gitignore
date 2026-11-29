@@ -1,8 +1,5 @@
-node_modules/
-.DS_Store
-*.log
+target/
+.idea/
+*.iml
+.vscode/
 .env
-data/
-*.db
-*.db-wal
-*.db-shm

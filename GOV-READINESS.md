@@ -11,7 +11,7 @@
 1. Formal approval: Commission confirms the directive (5% vs 30% bid security) and signs off the rules.
 2. Hosting/data: Railway is foreign cloud hosting. Government data-residency or ICT rules (INSA) may require local hosting; INSA security assessment/penetration test is likely required.
 3. Fonts load from Google Fonts. Self-host Inter/Noto Sans Ethiopic for privacy and offline resilience.
-4. SQLite on one Volume: set up daily backups, and a staging copy. No high-availability.
+4. PostgreSQL: set up automated backups (pg_dump or managed PITR) and a staging copy. Use a managed or replicated Postgres for high availability.
 5. Admin login has no 2FA; add it for Commission and branch staff.
 6. Privacy: publish a privacy notice and terms (personal data, TIN, licence); check Ethiopia's Personal Data Protection Proclamation obligations with legal counsel.
 7. Payment is manual verification (receipt + CPO/cheque); VAT and CIF/FOB valuation not built.

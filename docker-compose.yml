@@ -1,0 +1,32 @@
+# Local development: PostgreSQL + the app.  docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: chereta
+      POSTGRES_USER: chereta
+      POSTGRES_PASSWORD: chereta
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chereta"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/chereta
+      DB_USER: chereta
+      DB_PASSWORD: chereta
+      COOKIE_SECURE: "0"          # plain http on localhost
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: change-me-now
+    ports:
+      - "3000:3000"
+volumes:
+  pgdata:
