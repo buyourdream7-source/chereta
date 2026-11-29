@@ -176,19 +176,13 @@ function filtered(){
     return true});
   a.sort(function(x,y){return S.sort==='low'?x.price-y.price:S.sort==='high'?y.price-x.price:x.end-y.end});
   return a}
-function portSVG(){
-  function box(x,y,c){return '<g transform="translate('+x+' '+y+')"><rect width="20" height="14" rx="1.5" fill="'+c+'"/><path d="M5 1v12M10 1v12M15 1v12" stroke="rgba(0,0,0,.22)" stroke-width="1"/></g>'}
-  var C=['#f5b82e','#e8743b','#2fb5a5','#d8575a','#7aa7ff','#f5b82e'], r1='', r2='', i;
-  for(i=0;i<6;i++)r1+=box(40+i*22,86,C[i]);
-  [62,84,106,150].forEach(function(x,k){r2+=box(x,72,C[(k+2)%6])});
-  var wave='M-60 128q15-8 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V150H-60Z';
-  return '<svg class="port" viewBox="0 0 300 150" aria-hidden="true" focusable="false">'+
-   '<circle cx="232" cy="34" r="16" fill="#fff" opacity=".14"/>'+
-   '<g class="ship"><path d="M16 100H216L202 124H38Z" fill="#0a1a38"/><path d="M20 106H212" stroke="#f5b82e" stroke-width="2"/>'+r1+r2+'<rect x="190" y="68" width="22" height="32" rx="2" fill="#e9eefc"/><rect x="194" y="73" width="14" height="4" fill="#0a1a38" opacity=".7"/><rect x="194" y="81" width="14" height="4" fill="#0a1a38" opacity=".7"/><rect x="198" y="58" width="6" height="10" fill="#e9eefc"/><g class="cs">'+box(129,72,'#f5b82e')+'</g></g>'+
-   '<rect x="232" y="100" width="68" height="50" fill="#0a1a38" opacity=".85"/><rect x="232" y="98" width="68" height="3" fill="#7aa7ff" opacity=".5"/>'+
-   '<g stroke="#e9eefc" stroke-width="2" fill="none" opacity=".9"><path d="M262 24V98M280 24V98M262 40L280 24M262 62L280 40M262 84L280 62M100 24H292"/><path d="M282 24L292 24" /></g>'+
-   '<g transform="translate(255 0)"><g class="cx"><rect x="-6" y="25" width="12" height="6" fill="#f5b82e"/><rect class="cab" x="-.5" y="31" width="1" height="100" fill="#e9eefc"/><g class="cn"><rect x="-10" y="0" width="20" height="14" rx="1.5" fill="#d8575a"/><path d="M-5 1v12M0 1v12M5 1v12" stroke="rgba(0,0,0,.22)"/></g></g></g>'+
-   '<g class="wv"><path d="'+wave+'" fill="#7aa7ff" opacity=".28"/></g><g class="wv w2"><path d="'+wave+'" fill="#0a1a38" opacity=".5" transform="translate(0 8)"/></g></svg>'}
+function fillCard(wide){
+  var st=[tr('fc_1'),tr('fc_2').replace('{p}',CFG.depositPercent),tr('fc_3'),tr('fc_4')];
+  return '<div class="fillc'+(wide?' wide':'')+'">'+'<div class="fb"><h3>'+tr('fc_t')+'</h3><ol>'+st.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div></div>'}
+function calmHero(open,liveN,soon){
+  var top=open.filter(function(l){return l.mode==='live'}).sort(function(a,b){return a.end-b.end})[0];
+  return '<section class="banner"><div class="gv" aria-hidden="true"><i class="gr"></i><i class="gr g2"></i><span class="gh">'+ic('i-hammer')+'</span><u class="gb"></u></div><div><small>'+tr('t_browse')+'</small><h1 class="bn">'+tr('live_n').replace('{n}',liveN)+'</h1><p>'+tr('soon_n').replace('{n}',soon)+'</p><button class="btn-s" data-golive>'+tr('see_live')+'</button>'+
+   (top?'<button class="nowb" data-msglot="'+top.id+'"><span class="nwt"><small>'+tr('nb_t')+'</small><b>'+top.t[S.lang]+'</b></span><em>'+fmt(top.price)+' ETB</em></button>':'')+'</div></section>'}
 function buildHome(){
   var n=nowMs(), open=LOTS.filter(isOpen), liveN=open.filter(function(l){return l.mode==='live'}).length, soon=open.filter(function(l){return l.end-n<6*H}).length;
   function orgCards(kind){return ORGS.filter(function(o){return ORG[o].kind===kind}).map(function(o,i){var c=open.filter(function(l){return l.org===o}).length, g=ORG[o];
@@ -198,9 +192,9 @@ function buildHome(){
     return '<button class="cc" style="--i:'+i+'" data-catfilter="'+g+'"><span class="tile" style="--h:'+k.h+'">'+ic(k.icon)+'</span>'+tr('cat_'+g)+'<small>'+c+'</small></button>'}).join('');
   var r=role(), cta=r==='branch'?['m_portal','']:r==='admin'?['m_admin','']:[ 'o_cta_t','o_cta_d'];
   view.innerHTML=
-   '<div id="msgs"></div><section class="banner"><div><small>'+tr('t_browse')+'</small><b>'+tr('live_n').replace('{n}',liveN)+'</b><p>'+tr('soon_n').replace('{n}',soon)+'</p><button class="btn-s" data-golive>'+tr('see_live')+'</button></div>'+portSVG()+'</section>'+
+   '<div id="msgs" aria-live="polite"></div>'+calmHero(open,liveN,soon)+''+
    
-   (nB?'<div class="sec"><h2>'+tr('orgs_t')+'</h2><span>'+nB+'</span></div><div class="orgs">'+orgCards('branch')+'</div>':'')+(nP?'<div class="sec"><h2>'+tr('orgs_p')+'</h2><span>'+nP+'</span></div><div class="orgs">'+orgCards('organization')+'</div>':'')+
+   (nB?'<div class="sec"><h2>'+tr('orgs_t')+'</h2><span>'+nB+'</span></div><div class="orgs">'+orgCards('branch')+(ORGS.length<4?fillCard(true):'')+'</div>':'')+(nP?'<div class="sec"><h2>'+tr('orgs_p')+'</h2><span>'+nP+'</span></div><div class="orgs">'+orgCards('organization')+'</div>':'')+
    '<div class="sec"><h2>'+tr('cats_t')+'</h2></div><div class="cats">'+cats+'</div>'+
    '<div class="sec"><h2>'+tr('nt_t')+'</h2></div>'+
    '<div class="seg-ctl two" id="ntseg"><i style="transform:translateX('+(S.nt==='news'?0:100)+'%)"></i><button data-nt="news" aria-pressed="'+(S.nt==='news')+'">'+tr('n_news')+'</button><button data-nt="tenders" aria-pressed="'+(S.nt==='tenders')+'">'+tr('n_tend')+'</button></div>'+
@@ -222,7 +216,7 @@ function buildBrowse(){
   var modes=['all','live','sealed'], mi=modes.indexOf(S.mode);
   var chips=(S.cat!=='all'?'<button class="chip" data-catclear aria-pressed="true">'+tr('cat_'+S.cat)+ic('i-close')+'</button>':'')+
     '<button class="chip" data-org="all" aria-pressed="'+(S.org==='all')+'">'+tr('o_all')+'</button>'+ORGS.map(function(o){return '<button class="chip" data-org="'+o+'" aria-pressed="'+(S.org===o)+'">'+ORG[o][S.lang]+'</button>'}).join('');
-  view.innerHTML='<div id="msgs"></div>'+
+  view.innerHTML='<div id="msgs" aria-live="polite"></div>'+
    '<label class="search">'+ic('i-search')+'<input id="q" type="search" autocomplete="off" placeholder="'+tr('search')+'" value="'+esc(S.q)+'"></label>'+
    '<div class="row"><div class="seg-ctl" id="modes"><i style="transform:translateX('+(mi*100)+'%)"></i>'+modes.map(function(m){return '<button data-mode="'+m+'" aria-pressed="'+(S.mode===m)+'">'+tr(m)+'</button>'}).join('')+'</div>'+
    '<select class="sort" id="sort" aria-label="Sort"><option value="end">'+tr('s_end')+'</option><option value="low">'+tr('s_low')+'</option><option value="high">'+tr('s_high')+'</option></select></div>'+
@@ -235,13 +229,13 @@ function renderList(){
   if(S.tab==='browse'){
     var a=filtered();
     $('#count').textContent=a.length+' '+tr('lots');
-    list.innerHTML=a.length?a.map(function(l,i){return card(l,i,false)}).join(''):'<div class="empty">'+ic('i-search')+'<p>'+tr('none')+'</p></div>';
+    list.innerHTML=a.length?a.map(function(l,i){return card(l,i,false)}).join('')+(a.length<3?fillCard(a.length===1):''):'<div class="empty">'+'<p>'+tr('none')+'</p></div>';
   }else if(S.tab==='watch'){
     var w=LOTS.filter(function(l){return S.watch[l.id]});
-    list.innerHTML=w.length?w.map(function(l,i){return card(l,i,true)}).join(''):'<div class="empty">'+ic('i-heart')+'<h4>'+tr('watch_t')+'</h4><p>'+tr('watch_d')+'</p></div>';
+    list.innerHTML=w.length?w.map(function(l,i){return card(l,i,true)}).join(''):'<div class="empty">'+'<h4>'+tr('watch_t')+'</h4><p>'+tr('watch_d')+'</p></div>';
   }else if(S.tab==='bids'){
     var b=LOTS.filter(function(l){return S.bids[l.id]});
-    list.innerHTML=b.length?b.map(function(l,i){return card(l,i,true)}).join(''):'<div class="empty">'+ic('i-hammer')+'<h4>'+tr('bids_t')+'</h4><p>'+tr('bids_d')+'</p></div>';
+    list.innerHTML=b.length?b.map(function(l,i){return card(l,i,true)}).join(''):'<div class="empty">'+'<h4>'+tr('bids_t')+'</h4><p>'+tr('bids_d')+'</p></div>';
   }
 }
 function renderView(anim){
@@ -751,7 +745,7 @@ setInterval(function(){
 },1000);
 
 /* ---------- guided tour (Tutorials) ---------- */
-Object.assign(T.en,{mg_ord_wait:'You won {l}. Waiting for the branch manager to approve.',mg_ord_pay:'Payment approved for {l}. Pay {n} ETB by {d}.',mg_ord_paid:'Payment received for {l}. Collect your goods by {d}.',mg_en_ok:'Approved: you can now bid on {l}.',mg_en_wait:'Waiting for the branch to check your payment for {l}.',mg_en_no:'Not approved for {l}:',mg_ref_due:'Your {n} ETB security for {l} will be returned.',mg_ref_ok:'Your security for {l} was returned.',mg_forf:'Your security for {l} was forfeited.',mg_cmp:'Reply to your complaint on {l}:',mg_b_ent:'{n} bid registration(s) to check',mg_b_win:'{n} winner(s) waiting for your approval',mg_b_ref:'{n} security refund(s) to pay back',mg_b_cmp:'{n} complaint(s) to answer',bk_t:'Branch bank and office',bk_bank:'Bank',bk_acct:'Account number',bk_holder:'Account name',bk_cpo:'CPO payable to',bk_addr:'Office address',bk_phone:'Office phone',bk_view:'Viewing days and hours',bk_none:'This branch has not published its bank details yet.',
+Object.assign(T.en,{nb_t:'Now bidding',fc_t:'How bidding works',fc_1:'Register and add your TIN',fc_2:'Pay the document fee and the {p}% bid security',fc_3:'The branch checks and approves you',fc_4:'Bid, win, then pay the balance',mg_ord_wait:'You won {l}. Waiting for the branch manager to approve.',mg_ord_pay:'Payment approved for {l}. Pay {n} ETB by {d}.',mg_ord_paid:'Payment received for {l}. Collect your goods by {d}.',mg_en_ok:'Approved: you can now bid on {l}.',mg_en_wait:'Waiting for the branch to check your payment for {l}.',mg_en_no:'Not approved for {l}:',mg_ref_due:'Your {n} ETB security for {l} will be returned.',mg_ref_ok:'Your security for {l} was returned.',mg_forf:'Your security for {l} was forfeited.',mg_cmp:'Reply to your complaint on {l}:',mg_b_ent:'{n} bid registration(s) to check',mg_b_win:'{n} winner(s) waiting for your approval',mg_b_ref:'{n} security refund(s) to pay back',mg_b_cmp:'{n} complaint(s) to answer',bk_t:'Branch bank and office',bk_bank:'Bank',bk_acct:'Account number',bk_holder:'Account name',bk_cpo:'CPO payable to',bk_addr:'Office address',bk_phone:'Office phone',bk_view:'Viewing days and hours',bk_none:'This branch has not published its bank details yet.',
  how_t:'How to bid on this lot',rq_doc:'Tender document fee',rq_doc_v:'{n} ETB, not refundable',rq_sec:'Bid security ({p}%)',rq_sec_v:'{n} ETB by bank-certified cheque or CPO',rq_tin:'Taxpayer number (TIN)',rq_lic:'Valid trade licence',rq_req:'Required',rq_none:'No bid security or document fee',sp_t:'Special sale',
  en_t:'Register for this lot',en_btn:'Register to bid on this lot',en_again:'Register again',en_d:'Pay the {n} ETB document fee into the branch bank account below and keep the receipt. Get a bank-certified cheque or CPO for the bid security ({p}% = {s} ETB) payable as shown. Then enter the details here. The branch checks them before you can bid.',en_doc:'Document fee receipt number',en_cpo:'CPO or cheque number',en_bank:'Issuing bank',en_att:'I confirm these details are true and I accept the auction rules.',en_tin:'Your TIN (10 digits)',en_lic:'Trade licence number',en_send:'Send for checking',en_pend:'Waiting for the branch to check your payment.',en_ok:'Approved. You can bid.',en_rej:'Not approved: ',en_sent:'Sent to the branch',en_banned:'You cannot bid until {d}: two winning bids were not paid in one budget year.',
  ent_t:'Your lot registrations',es_pending:'Waiting',es_approved:'Approved',es_rejected:'Rejected',es_applied:'Used for purchase',es_refund_due:'Refund due',es_refunded:'Refunded',es_forfeited:'Forfeited',
@@ -760,7 +754,7 @@ Object.assign(T.en,{mg_ord_wait:'You won {l}. Waiting for the branch manager to 
  cm_t:'Complaint',cm_btn:'Submit a complaint',cm_d:'You can complain within {n} working days after the lot closes. The branch replies here.',cm_send:'Send',cm_sent:'Complaint sent',cm_re:'Reply:',tie_note:'Equal highest sealed bids. Only the tied bidders may raise their bid until the lot closes again.',
  pr_t:'Bank and office details',pr_d:'Bidders see these on every lot of this branch. Add the bank account for the document fee and sale payment, and the name the CPO must be payable to.',pr_save:'Save',pr_ok:'Saved',o_ent:'Bid registrations to check',o_ref:'Security to return',o_approve:'Approve',o_reject:'Reject',o_refunded:'Returned',o_refund_amt:'Security',o_win_ok:'Approve winner',o_win_no:'Do not approve',o_unclaimed:'Not collected',o_cmp:'Complaints',o_reply:'Reply',
  f_special:'Special sale (up to {n} ETB, no bid security)',f_repeat:'Repeat sale (notice of {n} working days)',f_view:'Viewing days and hours (optional)',ac_prof:'Tax details',ac_pw:'Password'});
-Object.assign(T.am,{mg_ord_wait:'{l} አሸንፈዋል። የቅርንጫፍ ሥራ አስኪያጅ ማረጋገጫ በመጠበቅ ላይ።',mg_ord_pay:'ለ{l} ክፍያ ተፈቅዷል። {n} ብር እስከ {d} ይክፈሉ።',mg_ord_paid:'ለ{l} ክፍያ ተቀብለናል። ዕቃውን እስከ {d} ይረከቡ።',mg_en_ok:'ተፈቅዷል፦ አሁን በ{l} መጫረት ይችላሉ።',mg_en_wait:'ለ{l} ክፍያዎን ቅርንጫፉ እስኪያረጋግጥ በመጠበቅ ላይ።',mg_en_no:'ለ{l} አልተፈቀደም፦',mg_ref_due:'ለ{l} የከፈሉት {n} ብር ማስከበሪያ ይመለሳል።',mg_ref_ok:'ለ{l} ማስከበሪያዎ ተመልሷል።',mg_forf:'ለ{l} ማስከበሪያዎ ተወርሷል።',mg_cmp:'በ{l} ላይ ለቅሬታዎ የተሰጠ መልስ፦',mg_b_ent:'{n} የሚረጋገጡ የጨረታ ምዝገባዎች',mg_b_win:'{n} አሸናፊ(ዎች) የእርስዎን ማረጋገጫ ይጠብቃሉ',mg_b_ref:'{n} የሚመለስ ማስከበሪያ',mg_b_cmp:'{n} የሚመለሱ ቅሬታዎች',bk_t:'የቅርንጫፍ ባንክ እና ቢሮ',bk_bank:'ባንክ',bk_acct:'የሂሳብ ቁጥር',bk_holder:'የሂሳብ ስም',bk_cpo:'ሲፒኦ የሚከፈለው ለ',bk_addr:'የቢሮ አድራሻ',bk_phone:'የቢሮ ስልክ',bk_view:'ዕቃውን የሚታይበት ቀን እና ሰዓት',bk_none:'ይህ ቅርንጫፍ የባንክ መረጃውን እስካሁን አላወጣም።',
+Object.assign(T.am,{nb_t:'አሁን በመጫረት ላይ',fc_t:'ጨረታ እንዴት ይሠራል',fc_1:'ይመዝገቡ እና TIN ያስገቡ',fc_2:'የሰነድ ክፍያ እና {p}% የጨረታ ማስከበሪያ ይክፈሉ',fc_3:'ቅርንጫፉ አረጋግጦ ያጸድቅዎታል',fc_4:'ይጫረቱ፣ ያሸንፉ፣ ቀሪውን ይክፈሉ',mg_ord_wait:'{l} አሸንፈዋል። የቅርንጫፍ ሥራ አስኪያጅ ማረጋገጫ በመጠበቅ ላይ።',mg_ord_pay:'ለ{l} ክፍያ ተፈቅዷል። {n} ብር እስከ {d} ይክፈሉ።',mg_ord_paid:'ለ{l} ክፍያ ተቀብለናል። ዕቃውን እስከ {d} ይረከቡ።',mg_en_ok:'ተፈቅዷል፦ አሁን በ{l} መጫረት ይችላሉ።',mg_en_wait:'ለ{l} ክፍያዎን ቅርንጫፉ እስኪያረጋግጥ በመጠበቅ ላይ።',mg_en_no:'ለ{l} አልተፈቀደም፦',mg_ref_due:'ለ{l} የከፈሉት {n} ብር ማስከበሪያ ይመለሳል።',mg_ref_ok:'ለ{l} ማስከበሪያዎ ተመልሷል።',mg_forf:'ለ{l} ማስከበሪያዎ ተወርሷል።',mg_cmp:'በ{l} ላይ ለቅሬታዎ የተሰጠ መልስ፦',mg_b_ent:'{n} የሚረጋገጡ የጨረታ ምዝገባዎች',mg_b_win:'{n} አሸናፊ(ዎች) የእርስዎን ማረጋገጫ ይጠብቃሉ',mg_b_ref:'{n} የሚመለስ ማስከበሪያ',mg_b_cmp:'{n} የሚመለሱ ቅሬታዎች',bk_t:'የቅርንጫፍ ባንክ እና ቢሮ',bk_bank:'ባንክ',bk_acct:'የሂሳብ ቁጥር',bk_holder:'የሂሳብ ስም',bk_cpo:'ሲፒኦ የሚከፈለው ለ',bk_addr:'የቢሮ አድራሻ',bk_phone:'የቢሮ ስልክ',bk_view:'ዕቃውን የሚታይበት ቀን እና ሰዓት',bk_none:'ይህ ቅርንጫፍ የባንክ መረጃውን እስካሁን አላወጣም።',
  how_t:'በዚህ ዕጣ እንዴት መጫረት ይቻላል',rq_doc:'የጨረታ ሰነድ ክፍያ',rq_doc_v:'{n} ብር፣ አይመለስም',rq_sec:'የጨረታ ማስከበሪያ ({p}%)',rq_sec_v:'{n} ብር በባንክ በተመሰከረ ቼክ ወይም ሲፒኦ',rq_tin:'የግብር ከፋይ ቁጥር (TIN)',rq_lic:'ተፈላጊ የንግድ ፈቃድ',rq_req:'ያስፈልጋል',rq_none:'የጨረታ ማስከበሪያ እና የሰነድ ክፍያ የለም',sp_t:'ልዩ ሽያጭ',
  en_t:'ለዚህ ዕጣ ተመዝገብ',en_btn:'በዚህ ዕጣ ለመጫረት ተመዝገብ',en_again:'እንደገና ተመዝገብ',en_d:'የ{n} ብር የሰነድ ክፍያ ከታች ባለው የቅርንጫፉ የባንክ ሂሳብ ከፍለው ደረሰኙን ያስቀምጡ። ለጨረታ ማስከበሪያ ({p}% = {s} ብር) በባንክ የተመሰከረ ቼክ ወይም ሲፒኦ በተገለጸው ስም ያሰሩ። ከዚያ ዝርዝሩን እዚህ ያስገቡ። ቅርንጫፉ ካረጋገጠ በኋላ መጫረት ይችላሉ።',en_doc:'የሰነድ ክፍያ ደረሰኝ ቁጥር',en_cpo:'የሲፒኦ ወይም ቼክ ቁጥር',en_bank:'ያወጣው ባንክ',en_att:'ዝርዝሮቹ እውነት መሆናቸውን አረጋግጣለሁ፤ የጨረታውን ደንብ እቀበላለሁ።',en_tin:'የእርስዎ TIN (10 አሃዝ)',en_lic:'የንግድ ፈቃድ ቁጥር',en_send:'ለማረጋገጫ ላክ',en_pend:'ቅርንጫፉ ክፍያዎን እስኪያረጋግጥ በመጠበቅ ላይ።',en_ok:'ተፈቅዷል። መጫረት ይችላሉ።',en_rej:'አልተፈቀደም፦ ',en_sent:'ወደ ቅርንጫፉ ተልኳል',en_banned:'እስከ {d} መጫረት አይችሉም፤ በአንድ በጀት ዓመት ሁለት ያሸነፉባቸውን ዕጣዎች አልከፈሉም።',
  ent_t:'የተመዘገቡባቸው ዕጣዎች',es_pending:'በመጠበቅ ላይ',es_approved:'ተፈቅዷል',es_rejected:'ውድቅ ተደርጓል',es_applied:'ለግዢ ውሏል',es_refund_due:'የሚመለስ',es_refunded:'ተመልሷል',es_forfeited:'ተወርሷል',

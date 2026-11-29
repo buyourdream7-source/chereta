@@ -689,6 +689,7 @@ function createApp(opts = {}) {
   };
   const server = http.createServer(async (req, res) => {
     for (const [k, v] of Object.entries(SEC)) res.setHeader(k, v);
+    if (secureCookie) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     res.req = req;
     const url = new URL(req.url, 'http://x');
     try {
